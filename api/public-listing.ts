@@ -140,7 +140,7 @@ export default async function handler(
     '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' +
     '<style>' + css + '</style></head><body>' +
     '<header><nav><a href="/">DOÑA ANNA</a><a href="/magasin">Magasin</a>' +
-    '<a href="/artikler">Artikler</a><a href="/blogg">Blogg</a><a href="/oppskrifter">Oppskrifter</a><a href="/#tasting">Smaksprøve</a><a href="/olivia" rel="nofollow">Olivia OS</a><a href="/b2b" rel="nofollow">B2B Portal</a></nav></header>' +
+    '<a href="/artikler">Artikler</a><a href="/blogg">Blogg</a><a href="/oppskrifter">Oppskrifter</a><a href="/#tasting">Smaksprøve</a></nav></header>' +
     '<section class="hero"><div class="hero-inner"><p class="eyebrow">Doña Anna · kunnskap</p><h1>' + escapeHtml(config.heading) + '</h1><p class="intro">' + escapeHtml(config.description) + '</p><div class="direct"><strong>Kort fortalt:</strong> ' + escapeHtml(config.description) + '</div><p class="byline">Redaksjonelt innhold fra Doña Anna · <a href="https://www.freddybremseth.com/olivenolje-og-dona-anna.html">Freddy Bremseth</a></p></div></section>' +
     '<main>' +
     (cards ? '<section class="cards" aria-label="' + escapeHtml(config.label) + '">' + cards + '</section>'
