@@ -105,9 +105,9 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, onLogin, defaultMode =
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex h-[100dvh] items-start justify-center overflow-y-auto overscroll-contain bg-black/80 p-3 backdrop-blur-md sm:p-4" role="dialog" aria-modal="true" aria-labelledby="login-portal-heading">
-      <div data-testid="login-modal" className={`relative my-auto w-full max-w-md shrink-0 rounded-3xl p-5 shadow-2xl sm:rounded-[2.5rem] sm:p-10 ${isB2BPortal ? 'border border-[#d4af37]/20 bg-[#090806]' : 'border border-white/10 bg-[#0f0f10]'}`}>
-        <button type="button" aria-label="Lukk innlogging" onClick={onClose} className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center text-slate-500 transition-colors hover:text-white sm:right-4 sm:top-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+      <div data-testid="login-modal" className={`w-full max-w-md relative rounded-[2.5rem] p-10 shadow-2xl ${isB2BPortal ? 'border border-[#d4af37]/20 bg-[#090806]' : 'border border-white/10 bg-[#0f0f10]'}`}>
+        <button onClick={onClose} className="absolute top-6 right-6 text-slate-500 hover:text-white transition-colors">
           <X size={20} />
         </button>
 
@@ -118,7 +118,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, onLogin, defaultMode =
               alt="Doña Anna B2B Portal"
               className="h-auto w-full max-w-[320px]"
             />
-            <h1 id="login-portal-heading" data-testid="login-portal-heading" className="sr-only">Doña Anna B2B Portal</h1>
+            <h1 data-testid="login-portal-heading" className="sr-only">Doña Anna B2B Portal</h1>
             <p className="mt-4 text-xs text-[#cdbf95]">{portalIntro}</p>
           </div>
         ) : (
@@ -127,7 +127,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, onLogin, defaultMode =
               <Sprout size={20} className="text-black" />
             </div>
             <div>
-              <h1 id="login-portal-heading" data-testid="login-portal-heading" className="text-xl font-bold text-white">
+              <h1 data-testid="login-portal-heading" className="text-xl font-bold text-white">
                 Olivia <span className={accentTextClass}>OS</span>
               </h1>
               <p className="mt-1 text-xs text-slate-500">{portalIntro}</p>
@@ -183,7 +183,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, onLogin, defaultMode =
               <input
                 type="text"
                 placeholder="Ditt navn"
-                className={`w-full rounded-2xl border border-white/10 bg-black/40 py-3.5 text-base pl-12 pr-5 text-white placeholder:text-slate-600 focus:outline-none ${accentFocusClass}`}
+                className={`w-full rounded-2xl border border-white/10 bg-black/40 py-3.5 pl-12 pr-5 text-white placeholder:text-slate-600 focus:outline-none ${accentFocusClass}`}
                 value={name}
                 onChange={e => setName(e.target.value)}
                 disabled={loading}
@@ -195,14 +195,8 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, onLogin, defaultMode =
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
             <input
               type="email"
-              name="email"
-              inputMode="email"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-label="E-post"
               placeholder="E-post"
-              className={`w-full rounded-2xl border border-white/10 bg-black/40 py-3.5 text-base pl-12 pr-5 text-white placeholder:text-slate-600 focus:outline-none ${accentFocusClass}`}
+              className={`w-full rounded-2xl border border-white/10 bg-black/40 py-3.5 pl-12 pr-5 text-white placeholder:text-slate-600 focus:outline-none ${accentFocusClass}`}
               value={email}
               onChange={e => setEmail(e.target.value)}
               disabled={loading}
@@ -215,16 +209,14 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, onLogin, defaultMode =
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
               <input
                 type={showPassword ? 'text' : 'password'}
-                name="password"
-                aria-label="Passord"
                 placeholder={mode === 'register' ? 'Passord (min. 6 tegn)' : 'Passord'}
-                className={`w-full rounded-2xl border border-white/10 bg-black/40 py-3.5 text-base pl-12 pr-12 text-white placeholder:text-slate-600 focus:outline-none ${accentFocusClass}`}
+                className={`w-full rounded-2xl border border-white/10 bg-black/40 py-3.5 pl-12 pr-12 text-white placeholder:text-slate-600 focus:outline-none ${accentFocusClass}`}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 disabled={loading}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               />
-              <button type="button" aria-label={showPassword ? "Skjul passord" : "Vis passord"} onClick={() => setShowPassword(s => !s)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
+              <button type="button" onClick={() => setShowPassword(s => !s)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
@@ -244,14 +236,14 @@ const LoginModal: React.FC<LoginModalProps> = ({ onClose, onLogin, defaultMode =
           )}
 
           {info && (
-            <div role="status" className="flex items-start gap-2 text-green-300 text-sm bg-green-500/10 border border-green-500/20 rounded-2xl px-4 py-3">
+            <div className="flex items-start gap-2 text-green-300 text-sm bg-green-500/10 border border-green-500/20 rounded-2xl px-4 py-3">
               <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
               <span>{info}</span>
             </div>
           )}
 
           {error && (
-            <div role="alert" className="flex items-start gap-2 text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-2xl px-4 py-3">
+            <div className="flex items-start gap-2 text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-2xl px-4 py-3">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
