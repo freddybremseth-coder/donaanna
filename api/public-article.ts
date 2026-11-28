@@ -197,7 +197,7 @@ export default async function handler(
     (image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : '') +
     '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' +
     '<style>' + css + '</style></head><body>' +
-    '<header><nav><a href="/">DOÑA ANNA</a><a href="/magasin">Magasin</a><a href="/artikler">Artikler</a><a href="/oppskrifter">Oppskrifter</a><a href="/#tasting">Smaksprøve</a></nav></header>' +
+    '<header><nav><a href="/">DOÑA ANNA</a><a href="/magasin">Magasin</a><a href="/artikler">Artikler</a><a href="/oppskrifter">Oppskrifter</a><a href="/#tasting">Smaksprøve</a><a href="/olivia" rel="nofollow">Olivia OS</a><a href="/b2b" rel="nofollow">B2B Portal</a></nav></header>' +
     '<main><p class="crumbs"><a href="/">Doña Anna</a> · <a href="/' + destination + '">' + escapeHtml(destination) + '</a></p><article><h1>' + escapeHtml(title) + '</h1><p class="summary">' + escapeHtml(summary) + '</p><div class="direct"><strong>Kort fortalt:</strong> ' + escapeHtml(summary) + '</div>' +
     '<p class="byline">Av <a href="https://www.freddybremseth.com/">Freddy Bremseth</a> · Doña Anna' +
     (data.updated_at || data.published_at ? ' · Oppdatert ' + escapeHtml(new Intl.DateTimeFormat('nb-NO',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Oslo'}).format(new Date(data.updated_at || data.published_at))) : '') + '</p>' +

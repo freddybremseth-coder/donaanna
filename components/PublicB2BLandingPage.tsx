@@ -218,7 +218,7 @@ const videoStories = [
 
 const formatNumber = (value: number) => new Intl.NumberFormat('no-NO').format(value);
 
-const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegister }) => {
+const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [livePortfolio, setLivePortfolio] = useState<PublicCommerceProduct[]>([]);
   const [tastingRequest, setTastingRequest] = useState({ company: '', role: '', email: '', address: '' });
@@ -261,7 +261,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegi
   ];
 
   return (
-    <div className="min-h-screen bg-[#0d0d0d] pb-24 text-[#f7f1df] selection:bg-[#d4af37]/30 lg:pb-0">
+    <div className="min-h-screen bg-[#0d0d0d] pb-24 text-[#f7f1df] selection:bg-[#d4af37]/30 xl:pb-0">
       <nav className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0d0d0d]/82 px-4 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
           <a href="#top" className="flex items-center gap-3">
@@ -271,27 +271,28 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegi
               <p className="text-[11px] uppercase tracking-[0.22em] text-[#d4af37]">Biar · Alicante</p>
             </div>
           </a>
-          <div className="hidden items-center gap-5 lg:flex">
+          <div className="hidden items-center gap-3 xl:flex">
             {navLinks.map(([label, href]) => (
               <a key={href} href={href} className="text-xs uppercase tracking-[0.2em] text-white/62 transition hover:text-white">
                 {label}
               </a>
             ))}
           </div>
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             <a href="#tasting" className="inline-flex h-10 items-center gap-2 border border-[#d4af37]/55 px-4 text-xs font-bold uppercase tracking-[0.18em] text-[#f7f1df] transition hover:bg-[#d4af37] hover:text-black">
               Be om smaksprøve
             </a>
-            <button data-testid="b2b-portal-nav" onClick={onLogin} className="inline-flex h-10 items-center gap-2 bg-white px-4 text-xs font-bold uppercase tracking-[0.18em] text-black transition hover:bg-[#d4af37]">
+            <a data-testid="olivia-os-nav" href="/olivia" className="inline-flex h-10 shrink-0 items-center border border-white/20 px-3 text-xs font-bold text-white/80 hover:bg-white/10">Olivia OS</a>
+            <a data-testid="b2b-portal-nav" href="/b2b" className="inline-flex h-10 items-center gap-2 bg-white px-4 text-xs font-bold uppercase tracking-[0.18em] text-black transition hover:bg-[#d4af37]">
               {copy.portal}
-            </button>
+            </a>
           </div>
-          <button className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Meny">
+          <button className="xl:hidden min-h-11 min-w-11 flex items-center justify-center" onClick={() => setMenuOpen(!menuOpen)} aria-label="Meny" aria-expanded={menuOpen}>
             {menuOpen ? <X /> : <Menu />}
           </button>
         </div>
         {menuOpen && (
-          <div className="mx-auto max-w-7xl border-t border-white/10 py-4 lg:hidden">
+          <div className="mx-auto max-w-7xl max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 py-4 xl:hidden">
             {navLinks.map(([label, href]) => (
               <a key={href} href={href} onClick={() => setMenuOpen(false)} className="block py-3 text-sm uppercase tracking-[0.2em] text-white/78">
                 {label}
@@ -301,9 +302,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegi
               <a href="#tasting" onClick={() => setMenuOpen(false)} className="w-full bg-[#d4af37] px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.2em] text-black">
                 Be om smaksprøve
               </a>
-              <button data-testid="b2b-portal-mobile-menu" onClick={() => { setMenuOpen(false); onLogin(); }} className="w-full border border-white/12 px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.2em] text-white/72">
+              <a data-testid="olivia-os-mobile-menu" href="/olivia" className="block w-full border border-white/20 px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.2em] text-white/80">Olivia OS</a>
+              <a data-testid="b2b-portal-mobile-menu" href="/b2b" className="w-full border border-white/12 px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.2em] text-white/72">
                 {copy.portal}
-              </button>
+              </a>
             </div>
           </div>
         )}
@@ -799,8 +801,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegi
               <a href="/magasin">Magasin</a>
               <a href="/artikler">Artikler</a>
               <a href="/oppskrifter">Oppskrifter</a>
-              <button data-testid="b2b-portal-footer" onClick={onLogin}>B2B Portal</button>
-              <button data-testid="olivia-os-footer" onClick={onAdminLogin}>Olivia OS</button>
+              <a data-testid="b2b-portal-footer" href="/b2b">B2B Portal</a>
+              <a data-testid="olivia-os-footer" href="/olivia">Olivia OS</a>
               <a href="mailto:info@donaanna.com">info@donaanna.com</a>
               <a href="https://www.freddybremseth.com/olivenolje-og-dona-anna.html">Freddy Bremseth · Doña Anna</a>
               <span>Oppdatert 2. oktober 2026</span>
@@ -819,7 +821,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegi
         </div>
       </footer>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 gap-2 border-t border-white/10 bg-[#0d0d0d]/94 p-3 backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 gap-2 border-t border-white/10 bg-[#0d0d0d]/94 p-3 backdrop-blur-xl xl:hidden">
         <a href="#tasting" className="inline-flex h-12 items-center justify-center gap-2 bg-[#d4af37] text-xs font-bold uppercase tracking-[0.16em] text-black">
           <Building2 size={16} /> Smaksprøve
         </a>
