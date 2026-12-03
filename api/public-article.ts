@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 import { createClient } from '@supabase/supabase-js';
+import { oliveBookReferral } from '../services/oliveBookReferral';
 
 const SITE = 'https://www.donaanna.com';
 const DESTINATIONS = new Set(['magasin', 'artikler', 'blogg', 'oppskrifter']);
@@ -124,6 +125,7 @@ export default async function handler(
   const title = String(data.title || '');
   const summary = String(data.summary || 'Les om oliven, olivenolje og livet på Doña Anna i Biar, Alicante.').slice(0, 250);
   const canonical = SITE + '/' + destination + '/' + encodeURIComponent(slug);
+  const book = oliveBookReferral(destination, slug, title);
   let image = '';
   try {
     const source = String(data.image_url || '').trim();
@@ -205,6 +207,7 @@ export default async function handler(
     articleMarkup(String(data.markdown || '')) +
     '<aside class="author-card"><strong>Om forfatteren</strong><p>Freddy Bremseth utvikler Doña Anna i Biar, Alicante, og skriver om olivenolje, gårdsliv, produktutvikling og prosjektene sine i Spania. <a href="https://www.freddybremseth.com/olivenolje-og-dona-anna.html">Les mer om Freddy Bremseth og Doña Anna</a>.</p></aside>' +
     '<section class="next"><h2>Hva vil du gjøre videre?</h2><p>Gå fra artikkelen til produkt, opprinnelse eller en konkret forespørsel. Doña Anna viser bare tilgjengelighet, pris og batchdata som faktisk er publisert.</p><div class="next-links"><a href="/#portfolio">Se produktene</a><a href="/olivenolje-fra-biar">Olivenolje fra Biar</a><a href="/tidlig-hostet-olivenolje">Tidlig høstet olivenolje</a><a href="/olivenolje-for-restauranter">For restauranter</a><a href="/#tasting">Be om smaksprøve</a></div></section>' +
+    (book ? '<aside class="author-card"><strong>Les videre – bok av Freddy Bremseth</strong><h3>' + escapeHtml(book.title) + '</h3><p>' + escapeHtml(book.description) + ' Boken er på engelsk.</p><a href="' + escapeHtml(book.href) + '">Se boken og tilgjengelige utgaver</a></aside>' : '') +
     '</article><p><a href="/' + destination + '">← Tilbake</a></p></main>' +
     '<footer class="network"><strong>Freddy Bremseth network</strong>' +
     '<a href="https://www.freddybremseth.com/">FreddyBremseth.com</a>' +
