@@ -82,9 +82,6 @@ export async function upsertProfile(profile: UserProfile): Promise<void> {
       id: profile.id,
       email: profile.email,
       name: profile.name,
-      role: profile.role,
-      subscription: profile.subscription,
-      subscription_start: profile.subscriptionStart,
       avatar: profile.avatar ?? null,
     }, { onConflict: 'id' });
   if (error) console.error('upsertProfile', error);
