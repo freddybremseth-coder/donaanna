@@ -20,19 +20,11 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { createCommerceQuote, fetchCommerceRows, type CommerceQuoteInput, type CommerceRow } from '../services/commerceService';
+import { createCommerceQuote, fetchVerifiedCommerceOverview, type CommerceVerifiedOverview, type CommerceQuoteInput, type CommerceRow } from '../services/commerceService';
 
 type CommerceTab = 'overview' | 'products' | 'customers' | 'orders' | 'invoices' | 'content';
 
 const REALTYFLOW_CONTENT_URL = (import.meta.env.VITE_REALTYFLOW_CONTENT_URL as string | undefined) || 'https://realtyflow.chatgenius.pro/content-hub';
-
-const products: CommerceRow[] = [];
-
-const customers: CommerceRow[] = [];
-
-const orders: CommerceRow[] = [];
-
-const invoices: CommerceRow[] = [];
 
 const contentItems: CommerceRow[] = [
   { name: 'Ordrebekreftelse', use: 'Sendes automatisk etter B2B/kundeordre', owner: 'Admin', status: 'Må kobles' },
@@ -80,8 +72,11 @@ const offerStack = [
 
 const CommerceHub: React.FC = () => {
   const [activeTab, setActiveTab] = useState<CommerceTab>('overview');
-  const [orderRows, setOrderRows] = useState<CommerceRow[]>(orders);
-  const [customerRows, setCustomerRows] = useState<CommerceRow[]>(customers);
+  const [overview, setOverview] = useState<CommerceVerifiedOverview | null>(null);
+  const [loadingOverview, setLoadingOverview] = useState(true);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const formatMetric = (value: number | null | undefined) => value == null ? 'Ikke tilgjengelig' : new Intl.NumberFormat('nb-NO').format(value);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [isSavingQuote, setIsSavingQuote] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,13 +91,16 @@ const CommerceHub: React.FC = () => {
   });
 
   useEffect(() => {
-    fetchCommerceRows()
-      .then((rows) => {
-        setOrderRows(rows.orders);
-        setCustomerRows(rows.customers);
-      })
-      .catch((error) => console.warn('[commerce] load failed', error));
-  }, []);
+    let cancelled = false;
+    setLoadingOverview(true);
+    setOverview(null);
+    setOverviewError(null);
+    fetchVerifiedCommerceOverview()
+      .then(data => { if (!cancelled) setOverview(data); })
+      .catch(() => { if (!cancelled) setOverviewError('Salgsoversikten kunne ikke verifiseres. Kontroller tilgang og databaseforbindelse.'); })
+      .finally(() => { if (!cancelled) setLoadingOverview(false); });
+    return () => { cancelled = true; };
+  }, [refreshVersion]);
 
   const updateQuoteField = (field: keyof CommerceQuoteInput, value: string | number) => {
     setQuoteForm(prev => ({ ...prev, [field]: value }));
@@ -114,11 +112,8 @@ const CommerceHub: React.FC = () => {
     setNotice(null);
     try {
       const result = await createCommerceQuote(quoteForm);
-      setOrderRows(prev => [result.orderRow, ...prev]);
-      setCustomerRows(prev => {
-        const existing = prev.filter(row => String(row.company).toLowerCase() !== String(result.customerRow.company).toLowerCase());
-        return [result.customerRow, ...existing];
-      });
+      setOverview(null);
+      setRefreshVersion(v => v + 1);
       setActiveTab('orders');
       setQuoteOpen(false);
       setQuoteForm({ company: '', contactName: '', email: '', packageName: 'Chef tasting kit', quantity: 1, amount: 0, notes: '' });
@@ -161,6 +156,8 @@ const CommerceHub: React.FC = () => {
         </div>
       </div>
 
+      {loadingOverview && <p role="status" className="text-sm text-slate-400">Henter bekreftede salgsdata...</p>}
+      {overviewError && <div role="alert" className="rounded-xl border border-amber-300/30 p-4 text-amber-100">{overviewError} <button type="button" className="underline" onClick={() => setRefreshVersion(v => v + 1)}>Prøv igjen</button></div>}
       {notice && (
         <div className="flex items-start justify-between gap-4 rounded-2xl border border-amber-300/20 bg-amber-300/10 p-4 text-sm text-amber-100">
           <span>{notice}</span>
@@ -172,10 +169,10 @@ const CommerceHub: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: 'B2B pipeline', value: 'Ikke tilgjengelig', icon: BadgeEuro, tone: 'text-amber-300 bg-amber-300/10' },
-          { label: 'Åpne ordre', value: 'Ikke tilgjengelig', icon: ShoppingCart, tone: 'text-blue-300 bg-blue-300/10' },
-          { label: 'Flasker på lager', value: 'Ikke tilgjengelig', icon: Package, tone: 'text-green-300 bg-green-300/10' },
-          { label: 'Faktura til oppfølging', value: 'Ikke tilgjengelig', icon: ReceiptText, tone: 'text-purple-300 bg-purple-300/10' },
+          { label: 'Åpne tilbud (EUR)', value: overview?.quoteValue != null ? new Intl.NumberFormat('nb-NO', {style:'currency',currency:'EUR'}).format(overview.quoteValue) : 'Ikke tilgjengelig', icon: BadgeEuro, tone: 'text-amber-300 bg-amber-300/10' },
+          { label: 'Åpne ordre', value: formatMetric(overview?.openOrders), icon: ShoppingCart, tone: 'text-blue-300 bg-blue-300/10' },
+          { label: 'Aktive produkter med verifisert lager', value: formatMetric(overview?.verifiedStockProducts), icon: Package, tone: 'text-green-300 bg-green-300/10' },
+          { label: 'Ubetalte fakturaer', value: formatMetric(overview?.unpaidInvoices), icon: ReceiptText, tone: 'text-purple-300 bg-purple-300/10' },
         ].map(stat => (
           <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
             <div className={`mb-5 flex h-11 w-11 items-center justify-center rounded-xl ${stat.tone}`}>
@@ -300,10 +297,10 @@ const CommerceHub: React.FC = () => {
         </div>
       )}
 
-      {activeTab === 'products' && <DataTable title="Produktkatalog" rows={products} />}
-      {activeTab === 'customers' && <DataTable title="Kunder og B2B-kontoer" rows={customerRows} />}
-      {activeTab === 'orders' && <DataTable title="Ordre og tilbud" rows={orderRows} />}
-      {activeTab === 'invoices' && <DataTable title="Faktura og betaling" rows={invoices} />}
+      {activeTab === 'products' && <DataTable title="Produktkatalog" rows={overview?.products ?? []} />}
+      {activeTab === 'customers' && <DataTable title="Kunder og B2B-kontoer" rows={overview?.customers ?? []} />}
+      {activeTab === 'orders' && <DataTable title="Ordre og tilbud" rows={overview?.orders ?? []} />}
+      {activeTab === 'invoices' && <DataTable title="Faktura og betaling" rows={overview?.invoices ?? []} />}
       {activeTab === 'content' && <DataTable title="Eksempler på tekster og produktark (ikke verifisert)" rows={contentItems} />}
 
       {quoteOpen && (
