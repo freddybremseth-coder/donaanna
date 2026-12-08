@@ -261,3 +261,56 @@ export async function createCommerceQuote(input: CommerceQuoteInput): Promise<Co
     notificationSaved,
   };
 }
+
+export interface CommerceVerifiedOverview {
+  products: CommerceRow[];
+  invoices: CommerceRow[];
+  orders: CommerceRow[];
+  customers: CommerceRow[];
+  openOrders: number;
+  quoteValue: number | null;
+  unpaidInvoices: number;
+  verifiedStockProducts: number;
+}
+
+// Do not use partial/RLS-filtered results as company-wide totals.
+export async function fetchVerifiedCommerceOverview(): Promise<CommerceVerifiedOverview> {
+  if (!isSupabaseConfigured) throw new Error('Databasen er ikke konfigurert.');
+  const { data: auth, error: authError } = await supabaseOlivia.auth.getUser();
+  if (authError || !auth.user) throw new Error('Innlogging kreves.');
+  const profile = await supabaseOlivia.from('user_profiles').select('role').eq('id', auth.user.id).single();
+  if (profile.error || !['farmer', 'super_admin'].includes(profile.data?.role)) throw new Error('Intern tilgang kreves.');
+  const [p, o, c, i] = await Promise.all([
+    supabaseOlivia.from('commerce_products').select('id,sku,name,size,stock_quantity,unit,inventory_verified,price_b2b,status,active', {count:'exact'}).order('id'),
+    supabaseOlivia.from('commerce_orders').select('*', {count:'exact'}).order('created_at',{ascending:false}),
+    supabaseOlivia.from('commerce_customers').select('*', {count:'exact'}).order('created_at',{ascending:false}),
+    supabaseOlivia.from('commerce_invoices').select('id,invoice_number,customer_name,due_date,invoice_total,total_amount,currency,payment_status,status', {count:'exact'}).order('id'),
+  ]);
+  if ([p,o,c,i].some(r => r.error || !r.data || r.count === null || r.count !== r.data.length)) {
+    throw new Error('Komplett salgsoversikt kunne ikke hentes. Tallene er ikke bekreftet.');
+  }
+  const products = p.data!, orders = o.data!, customers = c.data!, invoices = i.data!;
+  const closed = new Set(['delivered','completed','cancelled','canceled','paid','rejected','expired','levert','avsluttet','kansellert','betalt']);
+  const open = orders.filter(r => !closed.has(text(r.status).toLowerCase()));
+  const quotes = open.filter(r => text(r.order_type).toLowerCase() === 'quote' && ['quote','tilbud','new','draft','utkast'].includes(text(r.status).toLowerCase()));
+  const quoteValue = quotes.every(r => r.currency === 'EUR' && r.total_amount != null && Number.isFinite(Number(r.total_amount)) && Number(r.total_amount) >= 0)
+    ? quotes.reduce((sum,r) => sum + Number(r.total_amount),0) : null;
+  return {
+    products: products.map(r => ({
+      sku: text(r.sku), name: text(r.name), size: text(r.size),
+      stock: r.inventory_verified && r.stock_quantity != null ? String(r.stock_quantity) + ' ' + text(r.unit) : 'Ikke verifisert',
+      price: r.price_b2b == null ? 'Ikke registrert' : moneyFormatter.format(Number(r.price_b2b)),
+      status: text(r.status),
+    })),
+    invoices: invoices.map(r => ({
+      no: text(r.invoice_number) || text(r.id), customer: text(r.customer_name), due: text(r.due_date),
+      total: (r.invoice_total ?? r.total_amount) == null ? 'Ikke registrert' : String(r.invoice_total ?? r.total_amount) + ' ' + text(r.currency),
+      status: text(r.payment_status) || text(r.status),
+    })),
+    orders: orders.map(orderToRow), customers: customers.map(customerToRow),
+    openOrders: open.filter(r => text(r.order_type).toLowerCase() !== 'quote').length,
+    quoteValue,
+    unpaidInvoices: invoices.filter(r => !['paid','betalt','cancelled','canceled','void','draft','utkast','kansellert'].includes(text(r.status).toLowerCase()) && !['paid','betalt','cancelled','canceled','void'].includes(text(r.payment_status).toLowerCase())).length,
+    verifiedStockProducts: products.filter(r => r.active === true && r.inventory_verified === true).length,
+  };
+}
