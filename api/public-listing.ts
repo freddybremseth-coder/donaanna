@@ -139,7 +139,7 @@ export default async function handler(
     '<meta property="og:title" content="' + escapeHtml(config.heading) + ' | Doña Anna · Freddy Bremseth"><meta name="author" content="Freddy Bremseth">' +
     '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' +
     '<style>' + css + '</style></head><body>' +
-    '<header><nav><a href="/">DOÑA ANNA</a><a href="/magasin">Magasin</a>' +
+    '<header><nav><a href="/">DOÑA ANNA</a><a href="/magasin">Magasin</a><a href="/livet-pa-landet">Livet på landet</a>' +
     '<a href="/artikler">Artikler</a><a href="/blogg">Blogg</a><a href="/oppskrifter">Oppskrifter</a><a href="/#tasting">Smaksprøve</a></nav></header>' +
     '<section class="hero"><div class="hero-inner"><p class="eyebrow">Doña Anna · kunnskap</p><h1>' + escapeHtml(config.heading) + '</h1><p class="intro">' + escapeHtml(config.description) + '</p><div class="direct"><strong>Kort fortalt:</strong> ' + escapeHtml(config.description) + '</div><p class="byline">Redaksjonelt innhold fra Doña Anna · <a href="https://www.freddybremseth.com/olivenolje-og-dona-anna.html">Freddy Bremseth</a></p></div></section>' +
     '<main>' +

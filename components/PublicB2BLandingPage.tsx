@@ -797,6 +797,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegi
           <div className="space-y-3">
             <div className="flex flex-wrap gap-4 text-xs uppercase tracking-[0.18em] text-white/54">
               <a href="/magasin">Magasin</a>
+              <a href="/livet-pa-landet">Livet på landet</a>
               <a href="/artikler">Artikler</a>
               <a href="/oppskrifter">Oppskrifter</a>
               <button data-testid="b2b-portal-footer" onClick={onLogin}>B2B Portal</button>
