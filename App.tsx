@@ -14,6 +14,7 @@ const FarmMap = lazy(() => import('./components/FarmMap'));
 const WeatherView = lazy(() => import('./components/WeatherView'));
 const ProductionView = lazy(() => import('./components/ProductionView'));
 const FleetView = lazy(() => import('./components/FleetView'));
+const FieldJournalView = lazy(() => import('./components/FieldJournalView'));
 const IrrigationView = lazy(() => import('./components/IrrigationView'));
 const TasksView = lazy(() => import('./components/TasksView'));
 const SettingsView = lazy(() => import('./components/SettingsView'));
@@ -462,6 +463,7 @@ const App: React.FC = () => {
       case 'commerce': return <CommerceHub />;
       case 'economy': return <ProfitabilityPage language={language} parcels={parcels} />;
       case 'fleet': return <FleetView />;
+      case 'journal': return <FieldJournalView parcels={parcels} />;
       case 'irrigation': return <IrrigationView />;
       case 'tasks': return <TasksView parcels={parcels} />;
       case 'iot': return <IoTDashboard />;
