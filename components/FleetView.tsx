@@ -1,134 +1,23 @@
-
-import React, { useState, useEffect } from 'react';
-import { Truck, Plus, X, Gauge, LayoutGrid, List } from 'lucide-react';
-import { useTranslation } from '../services/i18nService';
-import { Language } from '../types';
-
-interface Equipment {
-  id: string;
-  name: string;
-  type: string;
-  status: 'ACTIVE' | 'SERVICE' | 'BROKEN';
-  lastService: string;
-  condition: string;
-  trackingUnit: string;
-  currentValue: number;
+import React,{useEffect,useState} from 'react';
+import {Truck,Plus,AlertTriangle} from 'lucide-react';
+import {supabaseOlivia as db} from '../services/supabaseClient';
+type Equipment={id:string;name:string;equipment_type:string;status:string;condition:string|null;tracking_unit:string|null;current_value:number|null;last_service_date:string|null;next_service_date:string|null;next_service_value:number|null;roma_number:string|null;last_inspection:string|null;serial_number:string|null;notes:string|null};
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date());
+const due=(e:Equipment)=>{const days=e.next_service_date?(Date.parse(e.next_service_date)-Date.parse(today()))/86400000:Infinity;return days<=30||(e.next_service_value!=null&&e.current_value!=null&&Number(e.current_value)>=Number(e.next_service_value))};
+const inputClass='w-full rounded-xl bg-[#181818] border border-white/10 p-3 text-white';
+export default function FleetView(){
+ const [items,setItems]=useState<Equipment[]>([]),[editing,setEditing]=useState<Equipment|null>(null),[open,setOpen]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[mode,setMode]=useState<'grid'|'table'>('grid');
+ async function load(){setLoading(true);setError('');try{let all:Equipment[]=[];for(let i=0;;i+=500){const {data,error}=await db.from('equipment').select('*').order('id').range(i,i+499);if(error)throw error;all.push(...data as Equipment[]);if(data.length<500)break}setItems(all.sort((a,b)=>a.name.localeCompare(b.name)))}catch(e){setError((e as Error).message||'Kunne ikke hente maskinparken')}finally{setLoading(false)}}
+ useEffect(()=>{void load()},[]);
+ function edit(e:Equipment|null){setEditing(e);setError('');setOpen(true)}
+ async function save(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(saving)return;const f=new FormData(e.currentTarget);const s=(k:string)=>String(f.get(k)||'').trim();const n=(k:string)=>s(k)===''?null:Number(s(k));if(!s('name'))return;setSaving(true);setError('');try{const payload={name:s('name'),equipment_type:s('equipment_type'),status:s('status'),condition:s('condition')||null,tracking_unit:s('tracking_unit')||null,current_value:n('current_value'),last_service_date:s('last_service_date')||null,next_service_date:s('next_service_date')||null,next_service_value:n('next_service_value'),roma_number:s('roma_number')||null,last_inspection:s('last_inspection')||null,serial_number:s('serial_number')||null,notes:s('notes')||null,updated_at:new Date().toISOString()};if(payload.last_service_date&&payload.next_service_date&&payload.next_service_date<payload.last_service_date)throw new Error('Neste service må være etter siste service.');const result=editing?await db.from('equipment').update(payload).eq('id',editing.id).select('id').single():await db.from('equipment').insert({...payload,id:crypto.randomUUID()}).select('id').single();if(result.error)throw result.error;setOpen(false);await load()}catch(e){setError((e as Error).message||'Lagring mislyktes')}finally{setSaving(false)}}
+ const field=(k:keyof Equipment,label:string,type='text',required=false)=><label className="text-sm text-slate-400">{label}<input name={k} className={inputClass} type={type} required={required} defaultValue={editing?.[k]??''} {...(type==='number'?{min:0,step:'any'}:{})}/></label>;
+ const info=(e:Equipment)=><><p>ROMA: {e.roma_number||'Ikke registrert'}</p><p>Siste service: {e.last_service_date||'—'}</p><p>Neste service: {e.next_service_date||'—'}</p><p>ITEAF: {e.last_inspection||'—'}</p><p>{e.current_value??'—'} {e.tracking_unit||''}</p></>;
+ return <section className="space-y-5 text-white"><header className="flex flex-wrap justify-between gap-3"><div><h1 className="text-2xl font-bold">Maskinpark og utstyr</h1><p className="text-slate-400">Maskiner, service og inspeksjoner</p></div><div className="flex gap-2"><button onClick={()=>setMode('grid')}>Kort</button><button onClick={()=>setMode('table')}>Liste</button><button className="bg-green-500 rounded-xl p-3 text-black font-bold" onClick={()=>edit(null)}><Plus className="inline" size={18}/> Registrer utstyr</button></div></header>
+ {error&&<p role="alert" className="text-red-300">{error} <button className="underline" onClick={load}>Last på nytt</button></p>}
+ {loading?<p>Henter maskinpark…</p>:items.filter(due).length>0&&<div className="p-4 rounded-xl border border-amber-500/40 text-amber-300"><AlertTriangle className="inline" size={18}/> Service nærmer seg eller er forfalt: {items.filter(due).map(e=>e.name).join(', ')}</div>}
+ {!loading&&!error&&!items.length&&<p className="text-slate-400">Ingen maskiner registrert.</p>}
+ {mode==='grid'?<div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{items.map(e=><article key={e.id} className="rounded-3xl border border-white/10 p-5 space-y-3"><Truck className="text-green-500"/><h2 className="font-bold text-lg">{e.name}</h2><p>{e.equipment_type} · {e.status}</p><div className="text-sm text-slate-400">{info(e)}</div><button className="bg-white/10 rounded-xl p-2" onClick={()=>edit(e)}>Rediger</button></article>)}</div>:<div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Maskin','Type','Status','ROMA','Neste service',''].map((h,i)=><th key={i} className="p-3">{h}</th>)}</tr></thead><tbody>{items.map(e=><tr key={e.id} className="border-t border-white/10"><td className="p-3">{e.name}</td><td>{e.equipment_type}</td><td>{e.status}</td><td>{e.roma_number||'—'}</td><td>{e.next_service_date||'—'}</td><td><button onClick={()=>edit(e)}>Rediger</button></td></tr>)}</tbody></table></div>}
+ {open&&<div className="fixed inset-0 z-[100] bg-black/80 overflow-y-auto p-4"><form onSubmit={save} className="mx-auto my-6 max-w-2xl bg-[#111] rounded-3xl border border-white/10 p-6 space-y-4"><header className="flex justify-between"><h2 className="font-bold text-xl">{editing?'Rediger utstyr':'Registrer utstyr'}</h2><button type="button" disabled={saving} onClick={()=>setOpen(false)}>Lukk</button></header>{error&&<p role="alert" className="text-red-300">{error}</p>}<div className="grid sm:grid-cols-2 gap-3">{field('name','Modell/navn','text',true)}{field('equipment_type','Utstyrstype','text',true)}<label className="text-sm text-slate-400">Status<select name="status" defaultValue={editing?.status||'ACTIVE'} className={inputClass}>{Array.from(new Set(['ACTIVE','SERVICE','BROKEN',editing?.status||'ACTIVE'])).map(s=><option key={s}>{s}</option>)}</select></label>{field('condition','Tilstand')}{field('tracking_unit','Måleenhet (timer/km)')}{field('current_value','Driftsverdi','number')}{field('serial_number','Serienummer')}{field('roma_number','ROMA-nummer')}{field('last_service_date','Siste service','date')}{field('next_service_date','Neste service','date')}{field('next_service_value','Neste service ved driftsverdi','number')}{field('last_inspection','Siste ITEAF-inspeksjon','date')}{field('notes','Notater')}</div><button disabled={saving} className="w-full bg-green-500 text-black font-bold p-4 rounded-xl">{saving?'Lagrer…':'Lagre utstyr'}</button></form></div>}
+ </section>
 }
-
-interface FleetViewProps {
-  language: Language;
-}
-
-const FleetView: React.FC<FleetViewProps> = ({ language }) => {
-  const { t } = useTranslation(language);
-  const [fleet, setFleet] = useState<Equipment[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
-  const [newItem, setNewItem] = useState<Partial<Equipment>>({
-    status: 'ACTIVE', type: t('tractor'), lastService: new Date().toISOString().split('T')[0],
-    condition: t('good'), trackingUnit: t('hours'), currentValue: 0
-  });
-
-  useEffect(() => {
-    // ... (logic to load from localStorage)
-  }, []);
-
-  const handleAddItem = () => {
-    // ... (logic to add item)
-  };
-
-  const getStatusText = (status: Equipment['status']) => {
-    switch(status) {
-      case 'ACTIVE': return t('active');
-      case 'SERVICE': return t('service');
-      case 'BROKEN': return t('broken');
-      default: return status;
-    }
-  };
-
-  return (
-    <div className="space-y-6 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-        <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">{t('fleet_and_equipment')}</h2>
-          <p className="text-slate-400 text-sm italic">{t('manage_fleet_and_monitor_metrics')}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          {/* View mode buttons */}
-          <button onClick={() => setIsModalOpen(true)} className="...">
-            <Plus size={20} /> {t('register_equipment')}
-          </button>
-        </div>
-      </div>
-
-      {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {fleet.map((item) => (
-            <div key={item.id} className="glass rounded-3xl p-6 ...">
-              <span className={`...`}>{getStatusText(item.status)}</span>
-              <h3 className="...">{item.name}</h3>
-              <p className="...">{t('accumulated_operational_data')}</p>
-              <div className="flex justify-between text-xs">
-                <span>{t('condition')}:</span>
-                <span>{item.condition}</span>
-              </div>
-              <div className="flex justify-between text-xs">
-                <span>{t('last_service')}:</span>
-                <span>{item.lastService}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="glass ...">
-          <table className="w-full ...">
-            <thead>
-              <tr>
-                <th className="px-6 py-4">{t('machine_model')}</th>
-                <th className="px-6 py-4">{t('type')}</th>
-                <th className="px-6 py-4">{t('status')}</th>
-                <th className="px-6 py-4">{t('measurement_unit')}</th>
-                <th className="px-6 py-4 text-right">{t('operating_value')}</th>
-                <th className="px-6 py-4">{t('condition')}</th>
-                <th className="px-6 py-4">{t('last_service')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {fleet.map((item) => (
-                <tr key={item.id} className="hover:bg-white/5 transition-colors">
-                   <td className="px-6 py-4"><span className={`...`}>{getStatusText(item.status)}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {isModalOpen && (
-        <div className="fixed inset-0 z-[100] ...">
-          <div className="glass ...">
-            <h3 className="text-xl ...">{t('register_new_equipment')}</h3>
-            <label>{t('model_name')}</label>
-            <label>{t('type')}</label>
-            <select value={newItem.type} onChange={e => {/*...*/}}>
-              <option value="Traktor">{t('tractor')}</option>
-              <option value="Innhøster">{t('harvester')}</option>
-              {/* ... other options ... */}
-            </select>
-            <label>{t('measurement_unit')}</label>
-            <label>{t('status')}</label>
-            <select value={newItem.status} onChange={e => {/*...*/}}>
-              <option value="ACTIVE">{t('active')}</option>
-              <option value="SERVICE">{t('service')}</option>
-              <option value="BROKEN">{t('broken')}</option>
-            </select>
-            <label>{t('start_value')} ({newItem.trackingUnit})</label>
-            <button onClick={handleAddItem} className="...">{t('register_in_fleet')} <Truck size={18} /></button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default FleetView;
