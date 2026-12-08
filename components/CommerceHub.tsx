@@ -26,31 +26,13 @@ type CommerceTab = 'overview' | 'products' | 'customers' | 'orders' | 'invoices'
 
 const REALTYFLOW_CONTENT_URL = (import.meta.env.VITE_REALTYFLOW_CONTENT_URL as string | undefined) || 'https://realtyflow.chatgenius.pro/content-hub';
 
-const products: CommerceRow[] = [
-  { sku: 'DA-VV-250', name: 'Verde Vivo', size: '250 ml', channel: 'Fine dining finishing', stock: 420, price: '€24.90', status: 'First early harvest' },
-  { sku: 'DA-VA-500', name: 'Verde Alto', size: '500 ml', channel: 'Restaurant/Retail premium', stock: 760, price: '€19.50', status: 'Second early harvest' },
-  { sku: 'DA-RA-500', name: 'Raíz Antigua', size: '500 ml', channel: 'Limited allocation', stock: 180, price: '€34.00', status: 'Old-tree estate selection' },
-  { sku: 'DA-CV-5L', name: 'Cocina Viva', size: '5 L', channel: 'Chef kitchen format', stock: 90, price: 'B2B quote', status: 'Traceable chef format' },
-  { sku: 'DA-ME-750', name: 'Mesa Aceitunas', size: '750 g', channel: 'Spanish markets/restaurants', stock: 520, price: 'B2B quote', status: 'Table olives' },
-];
+const products: CommerceRow[] = [];
 
-const customers: CommerceRow[] = [
-  { company: 'Nordic Deli AS', contact: 'Ingrid Larsen', type: 'B2B forhandler', terms: 'Netto 14', status: 'Varm lead' },
-  { company: 'Biar Gastro S.L.', contact: 'Mateo Ruiz', type: 'Restaurant', terms: 'Kontant', status: 'Aktiv kunde' },
-  { company: 'Olive Club Norway', contact: 'Knut Berg', type: 'Abonnement', terms: 'Kort', status: 'Kundeportal' },
-];
+const customers: CommerceRow[] = [];
 
-const orders: CommerceRow[] = [
-  { no: 'DA-2026-0018', customer: 'Biar Gastro S.L.', items: '24 x Verde Alto · 6 x Mesa', amount: '€468.00', status: 'Pakkes', next: 'Send traceability-link' },
-  { no: 'DA-2026-0017', customer: 'Nordic Deli AS', items: '72 x Verde Alto · 12 x Verde Vivo', amount: '€1 702.80', status: 'Tilbud', next: 'Godkjenn B2B-pris' },
-  { no: 'DA-2026-0016', customer: 'Restaurante Alicante', items: '2 x Cocina Viva 5 L', amount: 'B2B quote', status: 'Tasting kit', next: 'Følg opp kjøkkensjef' },
-];
+const orders: CommerceRow[] = [];
 
-const invoices: CommerceRow[] = [
-  { no: 'INV-2026-0042', order: 'DA-2026-0018', customer: 'Biar Gastro S.L.', due: '02.05.2026', total: '€696.00', status: 'Utkast' },
-  { no: 'INV-2026-0041', order: 'DA-2026-0016', customer: 'Olive Club Norway', due: '30.04.2026', total: '€226.80', status: 'Sendt' },
-  { no: 'INV-2026-0040', order: 'DA-2026-0014', customer: 'Casa Verde', due: '21.04.2026', total: '€410.00', status: 'Betalt' },
-];
+const invoices: CommerceRow[] = [];
 
 const contentItems: CommerceRow[] = [
   { name: 'Ordrebekreftelse', use: 'Sendes automatisk etter B2B/kundeordre', owner: 'Admin', status: 'Må kobles' },
@@ -84,10 +66,10 @@ const buyerSegments = [
 ];
 
 const commercialActions = [
-  { label: 'Leads uten neste steg', value: '6', icon: Users, tone: 'text-sky-300 bg-sky-300/10' },
-  { label: 'Tasting kits klare', value: '18', icon: Package, tone: 'text-emerald-300 bg-emerald-300/10' },
-  { label: 'Tilbud må godkjennes', value: '2', icon: ClipboardCheck, tone: 'text-amber-300 bg-amber-300/10' },
-  { label: 'Oppfølging denne uken', value: '9', icon: Handshake, tone: 'text-rose-300 bg-rose-300/10' },
+  { label: 'Leads uten neste steg', value: 'Ikke tilgjengelig', icon: Users, tone: 'text-sky-300 bg-sky-300/10' },
+  { label: 'Tasting kits klare', value: 'Ikke tilgjengelig', icon: Package, tone: 'text-emerald-300 bg-emerald-300/10' },
+  { label: 'Tilbud må godkjennes', value: 'Ikke tilgjengelig', icon: ClipboardCheck, tone: 'text-amber-300 bg-amber-300/10' },
+  { label: 'Oppfølging denne uken', value: 'Ikke tilgjengelig', icon: Handshake, tone: 'text-rose-300 bg-rose-300/10' },
 ];
 
 const offerStack = [
@@ -116,8 +98,8 @@ const CommerceHub: React.FC = () => {
   useEffect(() => {
     fetchCommerceRows()
       .then((rows) => {
-        if (rows.orders.length) setOrderRows(rows.orders);
-        if (rows.customers.length) setCustomerRows(rows.customers);
+        setOrderRows(rows.orders);
+        setCustomerRows(rows.customers);
       })
       .catch((error) => console.warn('[commerce] load failed', error));
   }, []);
@@ -190,10 +172,10 @@ const CommerceHub: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: 'B2B pipeline', value: '€12 304', icon: BadgeEuro, tone: 'text-amber-300 bg-amber-300/10' },
-          { label: 'Åpne ordre', value: '3', icon: ShoppingCart, tone: 'text-blue-300 bg-blue-300/10' },
-          { label: 'Flasker på lager', value: '1 600', icon: Package, tone: 'text-green-300 bg-green-300/10' },
-          { label: 'Faktura til oppfølging', value: '2', icon: ReceiptText, tone: 'text-purple-300 bg-purple-300/10' },
+          { label: 'B2B pipeline', value: 'Ikke tilgjengelig', icon: BadgeEuro, tone: 'text-amber-300 bg-amber-300/10' },
+          { label: 'Åpne ordre', value: 'Ikke tilgjengelig', icon: ShoppingCart, tone: 'text-blue-300 bg-blue-300/10' },
+          { label: 'Flasker på lager', value: 'Ikke tilgjengelig', icon: Package, tone: 'text-green-300 bg-green-300/10' },
+          { label: 'Faktura til oppfølging', value: 'Ikke tilgjengelig', icon: ReceiptText, tone: 'text-purple-300 bg-purple-300/10' },
         ].map(stat => (
           <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
             <div className={`mb-5 flex h-11 w-11 items-center justify-center rounded-xl ${stat.tone}`}>
@@ -269,7 +251,7 @@ const CommerceHub: React.FC = () => {
               </div>
             </div>
             <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">Tilbudspakker</p>
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">Forslag til tilbudspakker</p>
               <h3 className="mt-2 text-xl font-bold text-white">Pakker som gjør kjøpsbeslutningen enklere</h3>
               <div className="mt-5 space-y-3">
                 {offerStack.map(([title, content, purpose]) => (
@@ -322,7 +304,7 @@ const CommerceHub: React.FC = () => {
       {activeTab === 'customers' && <DataTable title="Kunder og B2B-kontoer" rows={customerRows} />}
       {activeTab === 'orders' && <DataTable title="Ordre og tilbud" rows={orderRows} />}
       {activeTab === 'invoices' && <DataTable title="Faktura og betaling" rows={invoices} />}
-      {activeTab === 'content' && <DataTable title="Tekster, e-postmaler og produktark" rows={contentItems} />}
+      {activeTab === 'content' && <DataTable title="Eksempler på tekster og produktark (ikke verifisert)" rows={contentItems} />}
 
       {quoteOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur">
@@ -417,6 +399,7 @@ function DataTable({ title, rows }: { title: string; rows: Array<Record<string, 
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
+            {rows.length === 0 && <tr><td colSpan={Math.max(1, columns.length + 1)} className="px-5 py-6 text-slate-400">Ingen bekreftede data tilgjengelig.</td></tr>}
             {rows.map((row, index) => (
               <tr key={index} className="text-sm text-slate-300 hover:bg-white/[0.03]">
                 {columns.map(column => (
