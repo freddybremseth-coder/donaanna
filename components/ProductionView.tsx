@@ -112,39 +112,10 @@ const ProductionView: React.FC<ProductionViewProps> = ({ language, parcels }) =>
   const [batches, setBatches] = useState<Batch[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
 
-  // Seed used only on first ever run if Supabase has no batches yet
-  const SEED_BATCHES: Batch[] = [
-    {
-      id: 'B001', parcelId: 'p1', recipeId: 'R001', yieldType: 'Table', quality: 'Premium', weight: 150,
-      harvestDate: '2023-10-28', currentStage: 'MARINERING', status: 'ACTIVE',
-      recipeName: 'Klassisk Biar-Lake (10% salt)',
-      recipeSnapshot: [
-        { name: 'Vann', amount: '1', unit: 'liter' },
-        { name: 'Havsalt (grovt)', amount: '100', unit: 'g' },
-        { name: 'Hvitløk', amount: '4', unit: 'fedd' },
-        { name: 'Fersk rosmarin', amount: '2', unit: 'kvister' },
-        { name: 'Laurbærblad', amount: '2', unit: 'stk' },
-      ],
-      logs: [{ stage: 'PLUKKING', startDate: '2023-10-28', notes: 'Håndplukket ved optimal modenhet.' }, { stage: 'LAKE', startDate: '2023-10-29', notes: 'Lake med 8% salt.' }],
-      qualityMetrics: { acidity: 0.2, peroxide: 4, k232: 1.8, k270: 0.15, deltaK: 0.005, phenols: 550 },
-    },
-    {
-      id: 'B002', parcelId: 'p2', recipeId: 'R003', yieldType: 'Table', quality: 'Good', weight: 320,
-      harvestDate: '2023-11-05', currentStage: 'LAKE', status: 'ACTIVE',
-      logs: [{ stage: 'PLUKKING', startDate: '2023-11-05', notes: 'Maskinell høsting.' }],
-    },
-  ];
-
   useEffect(() => {
     (async () => {
       const [b, r] = await Promise.all([fetchBatches(), fetchRecipes()]);
-      if (b.length === 0) {
-        // First-run seed: upload demo batches so the empty state isn't scary
-        await Promise.all(SEED_BATCHES.map(upsertBatch));
-        setBatches(SEED_BATCHES);
-      } else {
-        setBatches(b);
-      }
+      setBatches(b);
       if (r.length === 0) {
         // First-run seed: upload the curated default recipe library
         await upsertRecipes(DEFAULT_RECIPES);
