@@ -256,6 +256,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onAdminLogin, onRegi
     ['Produkter', '#portfolio'],
     ['Kunnskap', '#knowledge'],
     ['Magasin', '/magasin'],
+    ['Livet på landet', '/livet-pa-landet'],
     ['For profesjonelle', '#b2b'],
     ['Om prosjektet', '#people'],
   ];
