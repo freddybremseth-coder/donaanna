@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Calendar, Languages, LockKeyhole, Menu, X } from 'lucide-react';
 import MarkdownArticle from './MarkdownArticle';
+import { oliveBookReferral } from '../services/oliveBookReferral';
 import { fetchPublishedPost, fetchPublishedPosts, PublicWebsitePost } from '../services/publicContent';
 
 const DEFAULT_CONTENT_IMAGE = '/donaanna/uploads/verde-vivo-estate-arches.jpg';
@@ -143,6 +144,7 @@ const PublicContentPage: React.FC<PublicContentPageProps> = ({ onLogin, onAdminL
   }, [route.destination, route.slug, post]);
 
   const navLinks = Object.values(destinations);
+  const book = post ? oliveBookReferral(route.destination.id, route.slug, post.title) : null;
 
   return (
     <div className="min-h-screen bg-[#0d0d0d] text-[#f7f1df] selection:bg-[#d4af37]/30">
@@ -237,6 +239,14 @@ const PublicContentPage: React.FC<PublicContentPageProps> = ({ onLogin, onAdminL
                 <img src={post.image_url} alt={post.title} className="mb-10 aspect-[16/9] w-full object-cover" />
               )}
               <MarkdownArticle markdown={post.markdown} />
+              {book && (
+                <aside className="mt-12 border border-white/10 bg-white/[0.035] p-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d4af37]">Les videre – bok av Freddy Bremseth</p>
+                  <h2 className="mt-3 font-serif text-2xl">{book.title}</h2>
+                  <p className="mt-3 leading-7 text-white/72">{book.description} Boken er på engelsk.</p>
+                  <a href={book.href} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#d4af37] hover:underline">Se boken og tilgjengelige utgaver <ArrowRight size={16} /></a>
+                </aside>
+              )}
             </div>
             <aside className="lg:sticky lg:top-24 lg:self-start">
               <div className="border border-white/10 bg-white/[0.035] p-5">
